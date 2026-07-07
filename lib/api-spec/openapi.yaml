@@ -3,13 +3,21 @@ info:
   # Do not change the title, if the title changes, the import paths will be broken
   title: Api
   version: 0.1.0
-  description: API specification
+  description: Pack Your Bags API - email capture, whispers moderation, contributions
 servers:
   - url: /api
     description: Base API path
 tags:
   - name: health
     description: Health operations
+  - name: signups
+    description: Email capture for coming-soon sections
+  - name: whispers
+    description: Moderated read-only wall of one-line messages
+  - name: contributions
+    description: Story submissions and resource suggestions
+  - name: admin
+    description: Moderation queue (basic auth)
 paths:
   /healthz:
     get:
@@ -24,6 +32,209 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/HealthStatus"
+  /signups:
+    post:
+      operationId: createSignup
+      tags: [signups]
+      summary: Capture an email signup
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/SignupInput"
+      responses:
+        "201":
+          description: Created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Signup"
+        "400":
+          description: Invalid input
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiMessage"
+  /whispers:
+    get:
+      operationId: listWhispers
+      tags: [whispers]
+      summary: List approved whispers
+      responses:
+        "200":
+          description: Approved whispers
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Whisper"
+    post:
+      operationId: submitWhisper
+      tags: [whispers]
+      summary: Submit a whisper to the moderation queue
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/WhisperInput"
+      responses:
+        "201":
+          description: Queued for moderation
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiMessage"
+        "400":
+          description: Invalid input
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiMessage"
+  /contributions:
+    post:
+      operationId: createContribution
+      tags: [contributions]
+      summary: Submit a story or suggest a resource
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ContributionInput"
+      responses:
+        "201":
+          description: Queued for review
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiMessage"
+        "400":
+          description: Invalid input
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiMessage"
+  /admin/queue:
+    get:
+      operationId: getModerationQueue
+      tags: [admin]
+      summary: Get pending whispers and contributions (requires admin password header)
+      parameters:
+        - name: x-admin-password
+          in: header
+          required: true
+          schema:
+            type: string
+      responses:
+        "200":
+          description: Pending items
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ModerationQueue"
+        "401":
+          description: Unauthorized
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiMessage"
+  /admin/whispers/{id}:
+    patch:
+      operationId: moderateWhisper
+      tags: [admin]
+      summary: Approve or dismiss a whisper
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+        - name: x-admin-password
+          in: header
+          required: true
+          schema:
+            type: string
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/WhisperModerationDecision"
+      responses:
+        "200":
+          description: Updated
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Whisper"
+        "400":
+          description: Invalid decision
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiMessage"
+        "401":
+          description: Unauthorized
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiMessage"
+        "404":
+          description: Not found
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiMessage"
+  /admin/contributions/{id}:
+    patch:
+      operationId: moderateContribution
+      tags: [admin]
+      summary: Mark a contribution reviewed or dismissed
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+        - name: x-admin-password
+          in: header
+          required: true
+          schema:
+            type: string
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ContributionModerationDecision"
+      responses:
+        "200":
+          description: Updated
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Contribution"
+        "400":
+          description: Invalid decision
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiMessage"
+        "401":
+          description: Unauthorized
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiMessage"
+        "404":
+          description: Not found
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiMessage"
 components:
   schemas:
     HealthStatus:
@@ -33,4 +244,123 @@ components:
           type: string
       required:
         - status
-
+    ApiMessage:
+      type: object
+      required: [message]
+      properties:
+        message:
+          type: string
+    SignupInput:
+      type: object
+      required: [email, interest]
+      properties:
+        email:
+          type: string
+          format: email
+        interest:
+          type: string
+          enum: [book, veneto, videos, stories, updates, general]
+        role:
+          type: ["string", "null"]
+          enum: [patient, caregiver, clinician, supporter, null]
+    Signup:
+      type: object
+      required: [id, email, interest, createdAt]
+      properties:
+        id:
+          type: integer
+        email:
+          type: string
+        interest:
+          type: string
+        role:
+          type: ["string", "null"]
+        createdAt:
+          type: string
+    WhisperInput:
+      type: object
+      required: [message]
+      properties:
+        message:
+          type: string
+          minLength: 1
+          maxLength: 280
+        firstName:
+          type: ["string", "null"]
+          maxLength: 40
+    Whisper:
+      type: object
+      required: [id, message, status, createdAt]
+      properties:
+        id:
+          type: integer
+        message:
+          type: string
+        firstName:
+          type: ["string", "null"]
+        status:
+          type: string
+          enum: [pending, approved, dismissed]
+        createdAt:
+          type: string
+    ContributionInput:
+      type: object
+      required: [kind, message]
+      properties:
+        kind:
+          type: string
+          enum: [story, resource]
+        name:
+          type: ["string", "null"]
+          maxLength: 80
+        email:
+          type: ["string", "null"]
+        message:
+          type: string
+          minLength: 1
+          maxLength: 5000
+    Contribution:
+      type: object
+      required: [id, kind, message, status, createdAt]
+      properties:
+        id:
+          type: integer
+        kind:
+          type: string
+        name:
+          type: ["string", "null"]
+        email:
+          type: ["string", "null"]
+        message:
+          type: string
+        status:
+          type: string
+          enum: [pending, reviewed, dismissed]
+        createdAt:
+          type: string
+    WhisperModerationDecision:
+      type: object
+      required: [decision]
+      properties:
+        decision:
+          type: string
+          enum: [approve, dismiss]
+    ContributionModerationDecision:
+      type: object
+      required: [decision]
+      properties:
+        decision:
+          type: string
+          enum: [reviewed, dismiss]
+    ModerationQueue:
+      type: object
+      required: [whispers, contributions]
+      properties:
+        whispers:
+          type: array
+          items:
+            $ref: "#/components/schemas/Whisper"
+        contributions:
+          type: array
+          items:
+            $ref: "#/components/schemas/Contribution"

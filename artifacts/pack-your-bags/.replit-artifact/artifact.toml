@@ -1,0 +1,31 @@
+kind = "web"
+previewPath = "/"
+title = "Pack Your Bags — CRPS Compendium"
+version = "1.0.0"
+id = "artifacts/pack-your-bags"
+router = "path"
+
+[[integratedSkills]]
+name = "react-vite"
+version = "1.0.0"
+
+[[services]]
+name = "web"
+paths = [ "/" ]
+localPort = 25871
+
+[services.development]
+run = "pnpm --filter @workspace/pack-your-bags run dev"
+
+[services.production]
+build = [ "pnpm", "--filter", "@workspace/pack-your-bags", "run", "build" ]
+publicDir = "artifacts/pack-your-bags/dist/public"
+serve = "static"
+
+[[services.production.rewrites]]
+from = "/*"
+to = "/index.html"
+
+[services.env]
+PORT = "25871"
+BASE_PATH = "/"
