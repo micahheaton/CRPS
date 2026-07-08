@@ -1,0 +1,56 @@
+uploads = []
+generated = []
+
+[[outputs]]
+id = "Ucikn-aqEph8voGeq_cdd"
+uri = "file://screenshots/home.jpg"
+type = "image"
+title = "Home"
+
+[[outputs]]
+id = "cKh99m7sjeQMDDQ6WN3A4"
+uri = "file://screenshots/start-here.jpg"
+type = "image"
+title = "Start Here"
+
+[[outputs]]
+id = "jZTE0pTW1tAHP67iT2YWt"
+uri = "file://screenshots/story.jpg"
+type = "image"
+title = "Whitley's Story"
+
+[[outputs]]
+id = "OGWUoi1Ilnu-c05lo7oWY"
+uri = "file://screenshots/chart.jpg"
+type = "image"
+title = "The Chart"
+
+[[outputs]]
+id = "tXp-J3ClQ_Tvv9qDDCQFy"
+uri = "file://screenshots/library.jpg"
+type = "image"
+title = "Plain Language Library"
+
+[[outputs]]
+id = "wxLfSJ3hnDwcCVcGejOwk"
+uri = "file://screenshots/atlas.jpg"
+type = "image"
+title = "Atlas"
+
+[[outputs]]
+id = "jGP7NiidCiILjK_adn85Y"
+uri = "file://screenshots/italy-pathway.jpg"
+type = "image"
+title = "Italy Pathway"
+
+[[outputs]]
+id = "h25V4BcKqap2ThPxKqNbZ"
+uri = "file://screenshots/whispers.jpg"
+type = "image"
+title = "Whispers"
+
+[[outputs]]
+id = "nfGRF3ZWwDbWGiihQRLgJ"
+uri = "file://screenshots/voices.jpg"
+type = "image"
+title = "Voices"
